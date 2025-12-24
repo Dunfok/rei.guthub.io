@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Genesis Evangelion — Выбор персонажа</title>
+  <meta name="description" content="Выберите персонажа: Аянами Рей, Аска Лэнгли Сорью или Синдзи Икари — и окунитесь в их мир.">
+  <!-- Подключаем GSAP и AOS из CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <style>
+    /* ===== БАЗОВЫЕ СТИЛИ ===== */
+    :root {
+      --bg: #f0f0f4;
+      --text: #2d2d3a;
+      --accent: #6c757d;
+      --glow-shadow: 0 0 12px rgba(108, 117, 125, 0.2);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.8s ease, color 0.8s ease;
+    }
+
+    /* ===== ФОН ДЛЯ ГИФ ПРИ НАВЕДЕНИИ ===== */
+    .hover-gif {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      background-size: cover;
+      background-position: center;
+      mix-blend-mode: overlay;
+    }
+
+    /* ===== КОНТЕНТ ===== */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+      text-align: center;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    .title {
+      font-size: 2.4rem;
+      font-weight: 300;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+      text-shadow: var(--glow-shadow);
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    /* Карточки персонажей */
+    .character-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .character-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      padding: 1.8rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      overflow: hidden;
+      border: 1px solid rgba(108, 117, 125, 0.1);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .character-card:hover,
+    .character-card:focus-within {
+      box-shadow: 0 8px 30px rgba(108, 117, 125, 0.1), var(--glow-shadow);
+      transform: translateY(-3px);
+    }
+
+    .character-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 1px rgba(108, 117, 125, 0);
+      pointer-events: none;
+      transition: box-shadow 0.5s ease;
+    }
+
+    .character-card:hover::before {
+      box-shadow: inset 0 0 0 1px var(--accent), var(--glow-shadow);
+    }
+
+    .character-image {
+      width: 100%;
+      max-width: 200px;
+      height: auto;
+      margin: 0 auto 1rem;
+      border-radius: 8px;
+      filter: grayscale(10%) contrast(1.1);
+    }
+
+    .character-name {
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .character-role {
+      font-size: 0.95rem;
+      color: var(--text);
+      opacity: 0.8;
+    }
+
+    /* Темы для каждой карточки */
+    .theme-rei {
+      --bg: #00001a;
+      --text: #e0e0ff;
+      --accent: #4d94ff;
+      --glow-shadow: 0 0 16px rgba(77, 148, 255, 0.5);
+    }
+
+    .theme-aska {
+      --bg: #1a0000;
+      --text: #ffe6e6;
+      --accent: #ff4d4d;
+      --glow-shadow: 0 0 16px rgba(255, 77, 77, 0.5);
+    }
+
+    .theme-shinji {
+      --bg: #121218;
+      --text: #e0e0ff;
+      --accent: #6c757d;
+      --glow-shadow: 0 0 16px rgba(108, 117, 125, 0.4);
+    }
+
+    /* ===== АДАПТИВНОСТЬ ===== */
+    @media (max-width: 768px) {
+      .title {
+        font-size: 2rem;
+      }
+      .character-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .title {
+        font-size: 1.6rem;
+      }
+      main {
+        padding: 2rem 1rem;
+      }
+    }
+
+    /* Доступность */
+    .character-card:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Упрощение при prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      body {
+        transition: none !important;
+      }
+      .character-card {
+        transition: none !important;
+      }
+      .hover-gif {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Фон для GIF при наведении -->
+  <div class="hover-gif" id="hoverGif"></div>
+
+  <main>
+    <header>
+      <h1 class="title">Выберите персонажа</h1>
+      <p class="subtitle">Каждый — отражение души. Каждый — история.</p>
+    </header>
+
+    <div class="character-grid">
+      <!-- Карточка Аянами Рей -->
+      <a href="rei.html" target="_blank" rel="noopener noreferrer" class="character-card" data-theme="rei" img src="rei.gif"  data-name="Аянами Рей" data-role="Первый Дитя • Пилот Евы-00">
+        <img src="rei.jpg" alt="Аянами Рей" class="character-image" loading="lazy">
+        <h2 class="character-name">Аянами Рей</h2>
+        <p class="character-role">Первый Дитя • Пилот Евы-00</p>
+      </a>
+
+      <!-- Карточка Аска Лэнгли Сорью -->
+      <a href="aska.html" target="_blank" rel="noopener noreferrer" class="character-card" data-theme="aska" data-gif="https://tenor.com/ru/view/ayanami-rei-gif-26888896" data-name="Аска Лэнгли Сорью" data-role="Второй Дитя • Пилот Евы-02">
+        <img src="aska].jpg" alt="Аска Лэнгли Сорью" class="character-image" loading="lazy">
+        <h2 class="character-name">Аска Лэнгли Сорью</h2>
+        <p class="character-role">Второй Дитя • Пилот Евы-02</p>
+      </a>
+
+      <!-- Карточка Синдзи Икари -->
+      <a href="sindzi.html" target="_blank" rel="noopener noreferrer" class="character-card" data-theme="shinji" data-gif="https://tenor.com/ru/view/ayanami-rei-gif-26888896" data-name="Синдзи Икари" data-role="Третий Дитя • Пилот Евы-01">
+        <img src="sindzi.jpg" alt="Синдзи Икари" class="character-image" loading="lazy">
+        <h2 class="character-name">Синдзи Икари</h2>
+        <p class="character-role">Третий Дитя • Пилот Евы-01</p>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    // Инициализация AOS
+    document.addEventListener('DOMContentLoaded', function() {
+      AOS.init({
+        duration: 800,
+        easing: 'ease-out-cubic',
+        once: true,
+        offset: 80
+      });
+
+      const cards = document.querySelectorAll('.character-card');
+      const hoverGif = document.getElementById('hoverGif');
+
+      cards.forEach(card => {
+        card.addEventListener('mouseenter', () => {
+          const theme = card.dataset.theme;
+          const gifUrl = card.dataset.gif;
+
+          // Применяем тему
+          document.body.className = `theme-${theme}`;
+
+          // Показываем GIF
+          hoverGif.style.backgroundImage = `url('${gifUrl}')`;
+          hoverGif.style.opacity = '0.07';
+
+          // Мерцание заголовка при наведении (если нужно)
+          const title = document.querySelector('.title');
+          if (title) {
+            title.style.textShadow = getComputedStyle(document.documentElement).getPropertyValue('--glow-shadow');
+            title.style.animation = 'flicker 3s infinite alternate';
+          }
+        });
+
+        card.addEventListener('mouseleave', () => {
+          // Сбрасываем тему
+          document.body.className = '';
+
+          // Скрываем GIF
+          hoverGif.style.opacity = '0';
+
+          // Останавливаем мерцание
+          const title = document.querySelector('.title');
+          if (title) {
+            title.style.animation = 'none';
+          }
+        });
+      });
+
+      // Анимация появления карточек
+      gsap.fromTo('.character-card', 
+        { opacity: 0, y: 30 },
+        { 
+          opacity: 1, 
+          y: 0, 
+          duration: 0.8, 
+          stagger: 0.2, 
+          ease: "power3.out"
+        }
+      );
+
+      // Поддержка prefers-reduced-motion
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.globalTimeline.timeScale(0);
+        document.body.style.transition = 'none';
+        hoverGif.style.transition = 'none';
+      }
+    });
+
+    // Дополнительная анимация мерцания для заголовка (при необходимости)
+    const flickerKeyframes = `
+      @keyframes flicker {
+        0% { text-shadow: var(--glow-shadow); }
+        100% { text-shadow: 0 0 24px rgba(108, 117, 125, 0.8); }
+      }
+    `;
+    const styleSheet = document.createElement("style");
+    styleSheet.textContent = flickerKeyframes;
+    document.head.appendChild(styleSheet);
+  </script>
+</body>
+</html>
+

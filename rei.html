@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аянами Рей | Neon Genesis Evangelion</title>
+  <meta name="description" content="Минималистичный атмосферный сайт, посвящённый Аянами Рей из Neon Genesis Evangelion.">
+  <!-- Подключаем GSAP и AOS из CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <style>
+    /* ===== СБРОС И БАЗОВЫЕ СТИЛИ ===== */
+    :root {
+      --bg: #00001a; /* Очень тёмный синий фон, как у гифки */
+      --text: #e0e0ff; /* Светло-голубой текст */
+      --accent: #4d94ff; /* Яркий неоново-синий акцент */
+      --light-accent: #8ab4ff; /* Светлее для свечения */
+      --glow-shadow: 0 0 16px rgba(77, 148, 255, 0.5);
+      --flicker-color: #4d94ff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ===== ФОН: ОБЛАКА И ПОЛУПРОЗРАЧНАЯ ГИФКА РЕЙ ===== */
+    .background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    /* Фоновая GIF-картинка — полупрозрачная, центрированная */
+    .rei-gif {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80vmin;
+      height: auto;
+      opacity: 0.07;
+      mix-blend-mode: overlay;
+      z-index: -1;
+      background: no-repeat center / contain url('https://placehold.co/600x800/00001a/ffffff?text=Аянами+Рей');
+      /* Замените URL выше на вашу реальную гифку, например: */
+      /* background-image: url('https://your-site.com/rei.gif'); */
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rei-gif {
+        display: none;
+      }
+    }
+
+    /* Облака в SVG — теперь светлее, чтобы контрастировать с тёмным фоном */
+    .cloud {
+      position: absolute;
+      fill: #ffffff;
+      opacity: 0.08;
+      z-index: -1;
+    }
+
+    /* ===== КОНТЕНТ ===== */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 4rem;
+      padding-top: 2rem;
+    }
+
+    .glow-title {
+      font-size: 2.8rem;
+      font-weight: 300;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+      color: var(--text);
+      text-shadow: var(--glow-shadow);
+      transition: text-shadow 0.4s ease;
+      animation: flicker 3s infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% { text-shadow: 0 0 12px rgba(77, 148, 255, 0.3); }
+      100% { text-shadow: 0 0 24px rgba(77, 148, 255, 0.8); }
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    /* Карточки */
+    .rei-card {
+      background: rgba(10, 10, 30, 0.6);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      padding: 1.8rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(77, 148, 255, 0.1);
+    }
+
+    .rei-card:hover,
+    .rei-card:focus-within {
+      box-shadow: 0 8px 30px rgba(77, 148, 255, 0.15), var(--glow-shadow);
+      transform: translateY(-3px);
+    }
+
+    .rei-card h2 {
+      font-size: 1.6rem;
+      color: var(--accent);
+      margin-bottom: 1.1rem;
+      font-weight: 500;
+      text-shadow: 0 0 8px rgba(77, 148, 255, 0.4);
+    }
+
+    .rei-card p {
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    /* Секция "Манга" */
+    .manga-section {
+      display: grid;
+      gap: 2rem;
+    }
+
+    .manga-slide {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .manga-image {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      filter: brightness(1.1) contrast(1.2);
+      opacity: 0;
+      transform: scale(0.6) translateY(30px);
+    }
+
+    .manga-caption {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--text);
+      max-width: 300px;
+    }
+
+    /* Свечение при наведении на карточку */
+    .rei-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 1px rgba(77, 148, 255, 0);
+      pointer-events: none;
+      transition: box-shadow 0.5s ease;
+    }
+
+    .rei-card:hover::before {
+      box-shadow: inset 0 0 0 1px var(--accent), var(--glow-shadow);
+    }
+
+    /* ===== КНОПКА ПЕРЕХОДА НА ДРУГОЙ САЙТ ===== */
+    .external-link {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent), var(--light-accent));
+      color: #000;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 500;
+      margin-top: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(77, 148, 255, 0.3);
+    }
+
+    .external-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(77, 148, 255, 0.5);
+    }
+
+    .external-link:active {
+      transform: translateY(0);
+    }
+
+    /* ===== АДАПТИВНОСТЬ ===== */
+    @media (max-width: 768px) {
+      .glow-title {
+        font-size: 2.2rem;
+      }
+
+      .rei-card {
+        padding: 1.4rem;
+      }
+
+      .rei-card h2 {
+        font-size: 1.4rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .glow-title {
+        font-size: 1.8rem;
+      }
+
+      header {
+        margin-bottom: 2.5rem;
+      }
+
+      .rei-card {
+        padding: 1.2rem;
+      }
+    }
+
+    /* Доступность: фокус для интерактивных элементов */
+    .rei-card:focus {
+      outline: 2px solid var(--light-accent);
+      outline-offset: 2px;
+    }
+
+    .external-link:focus {
+      outline: 2px solid var(--light-accent);
+      outline-offset: 2px;
+    }
+
+    /* Скрытие облаков на очень маленьких экранах */
+    @media (max-width: 320px) {
+      .cloud {
+        display: none;
+      }
+    }
+
+    /* Упрощение анимаций при prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .glow-title {
+        animation: none;
+      }
+      .rei-card,
+      .rei-card::before {
+        transition: none !important;
+        animation: none !important;
+      }
+      .external-link {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Фоновый слой: облака и силуэт Рей -->
+  <div class="background">
+    <div class="rei-gif" aria-hidden="true"></div>
+    <!-- Облака в SVG — 5 штук, разного размера и прозрачности -->
+    <svg class="cloud" width="120" height="60" viewBox="0 0 120 60" style="top: 10%; left: 5%; opacity: 0.08;" aria-hidden="true">
+      <path d="M30,20 C20,15 10,20 10,30 C10,45 30,50 50,45 C70,40 80,30 80,20 C80,10 60,5 45,10 C35,12 35,15 30,20 Z"/>
+    </svg>
+    <svg class="cloud" width="180" height="80" viewBox="0 0 180 80" style="top: 70%; left: 75%; opacity: 0.06;" aria-hidden="true">
+      <path d="M40,30 C20,20 10,30 10,45 C10,70 40,80 70,70 C100,65 120,50 120,35 C120,15 90,5 60,15 C45,20 45,25 40,30 Z"/>
+    </svg>
+    <svg class="cloud" width="100" height="50" viewBox="0 0 100 50" style="top: 40%; left: 35%; opacity: 0.1;" aria-hidden="true">
+      <path d="M25,15 C15,10 5,15 5,25 C5,35 20,40 35,35 C50,30 55,25 55,15 C55,5 40,0 30,5 C25,7 25,10 25,15 Z"/>
+    </svg>
+    <svg class="cloud" width="140" height="70" viewBox="0 0 140 70" style="top: 20%; left: 85%; opacity: 0.07;" aria-hidden="true">
+      <path d="M35,25 C15,15 5,25 5,40 C5,60 35,70 60,60 C85,55 100,40 100,25 C100,10 75,0 50,10 C35,15 35,20 35,25 Z"/>
+    </svg>
+    <svg class="cloud" width="90" height="45" viewBox="0 0 90 45" style="top: 60%; left: 20%; opacity: 0.12;" aria-hidden="true">
+      <path d="M22,12 C12,8 4,12 4,20 C4,28 18,32 30,28 C42,26 48,20 48,12 C48,4 36,0 26,4 C22,6 22,9 22,12 Z"/>
+    </svg>
+  </div>
+
+  <main>
+    <header>
+      <h1 class="glow-title">Аянами Рей</h1>
+      <p class="subtitle">Первый Дитя • Пилот Евы-00 • Тишина, отражающая бездну</p>
+      <!-- Кнопка перехода на другой сайт -->
+      <a href="aska.html" target="_blank" rel="noopener noreferrer" class="external-link">
+         Аска
+      </a>
+    </header>
+
+    <section class="rei-card" data-aos="fade-up">
+      <h2>Биография</h2>
+      <p>Аянами Рей — загадочная девушка, созданная из ДНК Лилит и генетического материала Гэндо Икари. Спокойная, почти лишенная эмоций, она существует вне социальных норм, словно призрак, бродящий по краю реальности. Её голос — тихий шёпот, её взгляд — пустота, за которой скрывается нечто большее.</p>
+    </section>
+
+    <section class="rei-card" data-aos="fade-up" data-aos-delay="200">
+      <h2>Роль</h2>
+      <p>Как пилот Евангелиона-00, Рей — ключевой элемент плана «Комплементарности». Её существование балансирует между человеческим и божественным, между жертвой и проводником. Каждая её жертва — не конец, а трансформация. Она — зеркало, в котором человечество видит своё отчуждение и надежду.</p>
+    </section>
+
+    <section class="rei-card" data-aos="fade-up" data-aos-delay="400">
+      <h2>Символизм</h2>
+      <p>Рей олицетворяет архетип «Анимы» — бессознательное, интуитивное начало. Её синие волосы — вода, глубина, бессознательное; красные глаза — жизнь, кровь, связь с Лилит. Её молчание — не отсутствие голоса, а отказ от лжи общества. В ней — эхо древнего вопроса: «Кто я?»</p>
+    </section>
+
+    <section class="rei-card manga-section" data-aos="fade-up" data-aos-delay="600">
+      <h2>Манга</h2>
+      <p>В адаптации Ёсихиро Такэути Рей раскрывается глубже: её внутренние монологи, сцены с Синдзи в квартире, попытки понять «тепло» — всё это добавляет человечности фигуре, казавшейся недостижимой.</p>
+
+      <!-- Манга-слайды -->
+      <div class="manga-slide">
+        <img 
+          src="https://placehold.co/300x400/00001a/ffffff?text=Манга+стр.42" 
+          alt="Рей и Синдзи пьют чай в её квартире — момент тишины и неуверенного контакта" 
+          class="manga-image"
+          loading="lazy"
+        >
+        <p class="manga-caption">«Ты… хочешь остаться?» — её первая попытка протянуть руку.</p>
+      </div>
+
+      <div class="manga-slide">
+        <img 
+          src="https://placehold.co/300x400/00001a/ffffff?text=Манга+стр.89" 
+          alt="Рей смотрит на своё отражение в зеркале, задаваясь вопросом о собственной идентичности" 
+          class="manga-image"
+          loading="lazy"
+        >
+        <p class="manga-caption">Отражение в зеркале — не лицо, а вопрос: «Почему я существую?»</p>
+      </div>
+
+      <div class="manga-slide">
+        <img 
+          src="https://placehold.co/300x400/00001a/ffffff?text=Манга+стр.117" 
+          alt="Рей улыбается — редкий, почти неуловимый момент искренней эмоции" 
+          class="manga-image"
+          loading="lazy"
+        >
+        <p class="manga-caption">Улыбка — не жест, а проблеск осознания: «Я чувствую. Значит, я есть.»</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Инициализация AOS
+    document.addEventListener('DOMContentLoaded', function() {
+      AOS.init({
+        duration: 800,
+        easing: 'ease-out-cubic',
+        once: true,
+        offset: 80
+      });
+
+      // Анимация облаков через GSAP
+      const clouds = document.querySelectorAll('.cloud');
+      clouds.forEach((cloud, index) => {
+        const duration = 60 + (index * 15); // Разная длительность
+        const delay = index * 2;
+        const direction = index % 2 === 0 ? 1 : -1;
+        const startX = direction > 0 ? '-100%' : '100%';
+        const endX = direction > 0 ? '110%' : '-110%';
+
+        gsap.fromTo(cloud, 
+          { 
+            x: startX,
+            scale: 0.9 + index * 0.05,
+            opacity: 0.06 + index * 0.02
+          }, 
+          { 
+            x: endX,
+            scale: 0.95 + index * 0.03,
+            opacity: 0.08 + index * 0.02,
+            duration: duration,
+            ease: "none",
+            repeat: -1,
+            delay: delay
+          }
+        );
+      });
+
+      // Анимация манга-изображений: появление при скролле
+      const mangaImages = document.querySelectorAll('.manga-image');
+      mangaImages.forEach((img, i) => {
+        gsap.set(img, { 
+          opacity: 0,
+          scale: 0.6,
+          y: 30
+        });
+
+        gsap.to(img, {
+          scrollTrigger: {
+            trigger: img,
+            start: "top 85%",
+            toggleActions: "play none none reverse"
+          },
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          duration: 0.9,
+          ease: "power3.out",
+          delay: i * 0.2
+        });
+      });
+
+      // Поддержка prefers-reduced-motion
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.globalTimeline.timeScale(0);
+        document.querySelectorAll('.cloud').forEach(cloud => {
+          cloud.style.animation = 'none';
+          cloud.style.transition = 'none';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+
